@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Socket Test</title>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  </head>
+  <body>
+    <h1>Socket.IO Test</h1>
+    <input id="msg" placeholder="Type message..." />
+    <button onclick="sendMessage()">Send</button>
+    <ul id="messages"></ul>
+
+    <script>
+      // اتصل بالسيرفر على 4000
+      const socket = io("http://localhost:4000", {
+        transports: ["websocket"],
+      });
+
+      socket.on("connect", () => {
+        console.log("✅ Connected to server:", socket.id);
+      });
+
+      socket.on("disconnect", () => {
+        console.log("❌ Disconnected from server");
+      });
+
+      socket.on("chat message", (msg) => {
+        const li = document.createElement("li");
+        li.textContent = msg;
+        document.getElementById("messages").appendChild(li);
+      });
+
+      function sendMessage() {
+        const input = document.getElementById("msg");
+        const message = input.value;
+        socket.emit("chat message", message);
+        input.value = "";
+      }
+    </script>
+  </body>
+</html>
